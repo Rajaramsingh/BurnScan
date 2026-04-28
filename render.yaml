@@ -2,7 +2,7 @@ services:
   - type: web
     name: burnscan
     runtime: python
-    rootDir: BurnScan-deploy
+    rootDir: 
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
