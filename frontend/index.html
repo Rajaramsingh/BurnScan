@@ -531,7 +531,7 @@ input[type=range]::-webkit-slider-thumb{
     <!-- Spinner -->
     <div id="spinner">
       <div class="spin"></div>
-      <span>Running feature extraction pipeline…</span>
+      <span id="spinner-text">Submitting job…</span>
     </div>
   </div>
 
@@ -676,36 +676,59 @@ function buildFormData() {
   return fd;
 }
 
-async function callAnalyse(view) {
-  const resp = await fetch(`${API_BASE}/api/analyse?view=${view}`, { method:"POST", body:buildFormData() });
+// ── Phase 1: submit job, get job_id immediately ──────────────────────────
+async function submitJob() {
+  const resp = await fetch(`${API_BASE}/api/analyse`, { method: "POST", body: buildFormData() });
   if (!resp.ok) {
     const err = await resp.json().catch(() => ({}));
-    throw new Error(err.detail || `Server error ${resp.status} (view=${view})`);
+    throw new Error(err.detail || `Server error ${resp.status}`);
   }
-  return resp.json();
+  const data = await resp.json();
+  return data.job_id;
+}
+
+// ── Phase 2: poll until done ──────────────────────────────────────────────
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function pollJob(jobId) {
+  const INTERVAL_MS = 2000;    // poll every 2 s
+  const TIMEOUT_MS  = 300000;  // give up after 5 min
+  const spinnerText = document.getElementById("spinner-text");
+  const start = Date.now();
+
+  while (Date.now() - start < TIMEOUT_MS) {
+    await sleep(INTERVAL_MS);
+    const elapsed = Math.round((Date.now() - start) / 1000);
+    spinnerText.textContent = `Running pipeline… (${elapsed}s)`;
+
+    const r = await fetch(`${API_BASE}/api/job/${jobId}`);
+    if (!r.ok) throw new Error(`Poll error ${r.status}`);
+    const data = await r.json();
+
+    if (data.status === "done")  return data.result;
+    if (data.status === "error") throw new Error(data.error);
+    // "pending" → keep polling
+  }
+  throw new Error("Analysis timed out after 5 minutes.");
 }
 
 document.getElementById("btn-analyse").addEventListener("click", async () => {
   if (!selectedFile) return;
-  const spinner = document.getElementById("spinner");
-  const results = document.getElementById("results");
-  const btn     = document.getElementById("btn-analyse");
+  const spinner     = document.getElementById("spinner");
+  const spinnerText = document.getElementById("spinner-text");
+  const results     = document.getElementById("results");
+  const btn         = document.getElementById("btn-analyse");
+
   btn.disabled          = true;
-  spinner.style.display = "flex";
   results.style.display = "none";
+  spinnerText.textContent = "Submitting job…";
+  spinner.style.display   = "flex";
+
   try {
-    const [burnData, depthData, textureData] = await Promise.all([
-      callAnalyse("burn"), callAnalyse("depth"), callAnalyse("texture"),
-    ]);
-    const data = {
-      ...burnData,
-      grids: {
-        burn_mask: burnData.grid.png,
-        depth:     depthData.grid.png,
-        texture:   textureData.grid.png,
-      },
-    };
-    renderResults(data);
+    const jobId  = await submitJob();          // ~instant (HTTP 202)
+    spinnerText.textContent = "Job queued — running pipeline…";
+    const result = await pollJob(jobId);       // polls /api/job/{jobId}
+    renderResults(result);
   } catch (e) {
     alert("Analysis failed: " + e.message);
   } finally {
