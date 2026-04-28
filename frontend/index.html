@@ -691,8 +691,8 @@ async function submitJob() {
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 async function pollJob(jobId) {
-  const INTERVAL_MS = 2000;    // poll every 2 s
-  const TIMEOUT_MS  = 300000;  // give up after 5 min
+  const INTERVAL_MS = 5000;    // poll every 5 s
+  const TIMEOUT_MS  = 600000;  // give up after 10 min
   const spinnerText = document.getElementById("spinner-text");
   const start = Date.now();
 
@@ -709,7 +709,7 @@ async function pollJob(jobId) {
     if (data.status === "error") throw new Error(data.error);
     // "pending" → keep polling
   }
-  throw new Error("Analysis timed out after 5 minutes.");
+  throw new Error("Analysis timed out after 10 minutes.");
 }
 
 document.getElementById("btn-analyse").addEventListener("click", async () => {
