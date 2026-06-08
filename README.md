@@ -1,3 +1,15 @@
+---
+title: BurnScan
+emoji: 🔥
+colorFrom: red
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+license: mit
+short_description: AIIMS Paediatric Burn Analyser — colour, depth & texture
+---
+
 # 🔥 BurnScan — AIIMS Paediatric Burns Analysis
 
 AI-assisted burn wound analysis tool for AIIMS Paediatric Surgery.  
