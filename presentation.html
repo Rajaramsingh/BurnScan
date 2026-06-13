@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BurnScan · Project Overview & How It Works</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14; --bg2:#141720; --bg3:#1e2130; --border:#2a2d38;
+  --text:#e8e4dc; --muted:#6b7280; --muted2:#9ca3af;
+  --accent:#ff5a1f; --accent-h:#e04a14;
+  --red:#e53e3e; --orange:#dd6b20; --green:#38a169; --blue:#60a5fa; --purple:#c084fc;
+  --radius:14px;
+  --font-body:'DM Sans',sans-serif; --font-disp:'DM Serif Display',serif; --font-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:300;transition:width .1s}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 40px;background:rgba(13,15,20,.9);border-bottom:1px solid var(--bg3);backdrop-filter:blur(12px)}
+.nav .logo{font-family:var(--font-disp);font-size:22px;color:var(--accent);letter-spacing:-.5px}
+.nav .logo span{color:var(--text)}
+.nav .links{display:flex;gap:22px;font-size:13px;color:var(--muted)}
+.nav .links a{color:var(--muted);text-decoration:none;transition:color .15s}
+.nav .links a:hover{color:var(--text)}
+@media(max-width:760px){.nav .links{display:none}.nav{padding:14px 20px}}
+
+/* section frame */
+section{max-width:1080px;margin:0 auto;padding:80px 40px}
+@media(max-width:760px){section{padding:56px 20px}}
+.kicker{font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kicker::after{content:'';flex:0 0 40px;height:1px;background:var(--border)}
+.h2{font-family:var(--font-disp);font-size:40px;letter-spacing:-1.4px;line-height:1.1;margin-bottom:16px}
+.h2 em{font-style:italic;color:var(--accent)}
+.lead{font-size:16px;color:var(--muted2);max-width:680px;margin-bottom:40px;line-height:1.8}
+
+/* hero */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;max-width:1080px;margin:0 auto;padding:60px 40px}
+@media(max-width:760px){.hero{padding:48px 20px}}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:#200d03;border:1px solid #4d1e08;color:var(--accent);
+  padding:6px 14px;border-radius:100px;font-size:12px;font-weight:500;letter-spacing:.5px;margin-bottom:28px}
+.hero h1{font-family:var(--font-disp);font-size:72px;letter-spacing:-3px;line-height:1;margin-bottom:22px}
+.hero h1 em{font-style:italic;color:var(--accent)}
+@media(max-width:760px){.hero h1{font-size:44px;letter-spacing:-1.8px}}
+.hero p{font-size:18px;color:var(--muted2);max-width:620px;line-height:1.8;margin-bottom:40px}
+.hero-meta{display:flex;gap:34px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:28px}
+.hero-meta .m .v{font-family:var(--font-disp);font-size:26px;color:var(--text)}
+.hero-meta .m .l{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+
+/* cards grid */
+.grid{display:grid;gap:18px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:24px;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--border);transform:translateY(-2px)}
+.card .ic{font-size:24px;margin-bottom:14px;display:block}
+.card h3{font-size:16px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.card .tag{display:inline-block;margin-top:12px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:100px;background:var(--bg3);color:var(--muted2);border:1px solid var(--border)}
+
+/* numbered flow */
+.flow{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.frow{display:grid;grid-template-columns:64px 1fr;border-bottom:1px solid var(--border)}
+.frow:last-child{border-bottom:none}
+.frow:hover{background:var(--bg2)}
+.fnum{display:flex;align-items:flex-start;justify-content:center;padding:22px 0;border-right:1px solid var(--border);font-family:var(--font-disp);color:var(--accent);font-size:18px}
+.fbody{padding:20px 24px}
+.fbody h4{font-size:15px;font-weight:600;margin-bottom:5px}
+.fbody p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.fbody code{font-family:var(--font-mono);font-size:12px;background:var(--bg3);padding:2px 7px;border-radius:5px;color:var(--accent)}
+
+/* architecture layers */
+.layer{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center;background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:22px 24px;margin-bottom:14px}
+.layer .lname{font-family:var(--font-disp);font-size:20px;color:var(--text)}
+.layer .lname small{display:block;font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:4px;letter-spacing:0}
+.layer .ldesc{font-size:13.5px;color:var(--muted);line-height:1.7}
+@media(max-width:560px){.layer{grid-template-columns:1fr;gap:8px}}
+.arrow{text-align:center;color:var(--border);font-size:20px;margin:2px 0}
+
+/* pipeline feature blocks */
+.feat{border-left:2px solid var(--border);padding:4px 0 4px 24px;margin-bottom:26px;position:relative}
+.feat::before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.feat h4{font-size:16px;font-weight:600;margin-bottom:6px}
+.feat h4 .chip{font-family:var(--font-mono);font-size:11px;background:var(--bg3);color:var(--muted2);padding:2px 8px;border-radius:5px;margin-left:8px;vertical-align:middle}
+.feat p{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* classification table */
+.ctable{width:100%;border-collapse:collapse;border:1px solid var(--bg3);border-radius:var(--radius);overflow:hidden}
+.ctable th,.ctable td{padding:14px 18px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--bg3)}
+.ctable th{background:var(--bg2);color:var(--muted2);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.ctable td{color:var(--muted)}
+.ctable tr:last-child td{border-bottom:none}
+.deg{display:inline-block;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600}
+.d1{background:#0d2318;color:#4ade80;border:1px solid #173a26}
+.d2{background:#1f1108;color:#fb923c;border:1px solid #4d2c0d}
+.d3{background:#2d1010;color:#fc8181;border:1px solid #7f2020}
+
+/* tech pills */
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.tpill{background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px}
+.tpill b{color:var(--text);font-weight:600}
+.tpill span{color:var(--muted)}
+
+/* deploy callout */
+.callout{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--bg3);border-radius:var(--radius);padding:26px}
+.callout .row{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.callout .row:last-child{margin-bottom:0}
+.callout .dot{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:#0d2318;border:1px solid #173a26;color:#4ade80;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:2px}
+.callout .row p{font-size:13.5px;color:var(--muted);line-height:1.65}
+.callout .row b{color:var(--text)}
+.callout code{font-family:var(--font-mono);font-size:12px;background:var(--bg3);padding:2px 7px;border-radius:5px;color:var(--accent)}
+
+/* limitations */
+.limit{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--bg3)}
+.limit:last-child{border-bottom:none}
+.limit .n{font-family:var(--font-disp);font-size:22px;color:var(--accent);flex-shrink:0;width:34px}
+.limit h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.limit p{font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* disclaimer + footer */
+.disclaimer{margin-top:30px;padding:18px 22px;background:#1a1209;border:1px solid #3d2a10;border-radius:var(--radius);font-size:13px;color:#b0936a;line-height:1.7}
+footer{border-top:1px solid var(--bg3);padding:40px;text-align:center;color:var(--muted);font-size:13px}
+footer .logo{font-family:var(--font-disp);font-size:20px;color:var(--accent);margin-bottom:8px}
+footer a{color:var(--accent);text-decoration:none}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="logo">Burn<span>Scan</span></div>
+  <div class="links">
+    <a href="#overview">Overview</a>
+    <a href="#how">How it works</a>
+    <a href="#arch">Architecture</a>
+    <a href="#features">Features</a>
+    <a href="#pipeline">ML Pipeline</a>
+    <a href="#deploy">Deployment</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">🔥 AIIMS Paediatric Surgery · Research Prototype</div>
+  <h1>BurnScan — clinical burn<br>analysis, <em>explained.</em></h1>
+  <p>An AI-assisted tool that analyses paediatric burn-wound photographs and estimates burn degree using colour, depth, and texture features — with annotated grid overlays generated in seconds.</p>
+  <div class="hero-meta">
+    <div class="m"><div class="v">3</div><div class="l">Feature maps</div></div>
+    <div class="m"><div class="v">1–3°</div><div class="l">Degree classes</div></div>
+    <div class="m"><div class="v">256²</div><div class="l">Analysis grid</div></div>
+    <div class="m"><div class="v">24/7</div><div class="l">Live on cloud</div></div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<section id="overview" class="reveal">
+  <div class="kicker">What is BurnScan</div>
+  <div class="h2">The problem & the <em>idea</em></div>
+  <p class="lead">Assessing a burn's depth and severity from a photograph is subjective and depends on the clinician's experience. BurnScan brings a consistent, repeatable first-pass analysis: a doctor uploads a wound photo, and the system extracts measurable visual features and proposes a burn-degree classification with a visual explanation.</p>
+  <div class="grid grid-3">
+    <div class="card"><span class="ic">📷</span><h3>Upload a photo</h3><p>A clinical photograph of the burn wound (JPG or PNG, up to 20 MB) is uploaded through the browser.</p></div>
+    <div class="card"><span class="ic">🧪</span><h3>Extract features</h3><p>The pipeline measures three signals — where the burn is, how deep it looks, and its surface texture.</p></div>
+    <div class="card"><span class="ic">📊</span><h3>Get a classification</h3><p>A heuristic scorer proposes 1st / 2nd / 3rd degree, with confidence, TBSA estimate, and management notes.</p></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="reveal">
+  <div class="kicker">User journey</div>
+  <div class="h2">How it works, <em>step by step</em></div>
+  <p class="lead">From login to results, here is exactly what happens when a doctor uses BurnScan.</p>
+  <div class="flow">
+    <div class="frow"><div class="fnum">01</div><div class="fbody"><h4>Sign in</h4><p>The clinician logs in with department credentials (demo: <code>dr.sharma / aiims2024</code>). Only then does the upload screen appear.</p></div></div>
+    <div class="frow"><div class="fnum">02</div><div class="fbody"><h4>Upload the wound image</h4><p>Drag-and-drop or pick a file. The original image preview appears instantly in the browser.</p></div></div>
+    <div class="frow"><div class="fnum">03</div><div class="fbody"><h4>Set block size <code>k</code></h4><p>A slider (5–30) controls grid resolution. <code>k=5</code> gives finer detail; <code>k=10</code> gives smoother blocks.</p></div></div>
+    <div class="frow"><div class="fnum">04</div><div class="fbody"><h4>Add patient info <span style="color:var(--muted);font-weight:400">(optional)</span></h4><p>Patient ID and age can be entered for the report — both are optional.</p></div></div>
+    <div class="frow"><div class="fnum">05</div><div class="fbody"><h4>Analyse → poll → results</h4><p>The image is submitted, a background job runs the pipeline, and the browser polls until the annotated grids and classification are ready.</p></div></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch" class="reveal">
+  <div class="kicker">System design</div>
+  <div class="h2">Architecture — <em>three layers</em></div>
+  <p class="lead">A clean separation between the interface, the API, and the analysis engine — all packaged in a single Docker container.</p>
+  <div class="layer"><div class="lname">Frontend<small>frontend/index.html</small></div><div class="ldesc">A single-page UI (HTML/CSS/JS, no build step) handling login, image upload, the <code>k</code> slider, patient fields, and the results dashboard with downloadable grids.</div></div>
+  <div class="arrow">↓ &nbsp; HTTP (FormData / JSON)</div>
+  <div class="layer"><div class="lname">Backend API<small>backend/main.py · FastAPI</small></div><div class="ldesc">Validates the upload, queues a background job and returns a <code>job_id</code> immediately (HTTP 202), then serves results via a poll endpoint. Heavy work runs in a thread pool so the server never blocks.</div></div>
+  <div class="arrow">↓ &nbsp; function calls</div>
+  <div class="layer"><div class="lname">ML Pipeline<small>core/pipeline.py</small></div><div class="ldesc">The analysis engine — OpenCV + scikit-image for feature extraction, and matplotlib for rendering the annotated grid overlays. Logic mirrors the original Colab notebook exactly.</div></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="reveal">
+  <div class="kicker">What's built</div>
+  <div class="h2">Main functionality, <em>implemented</em></div>
+  <p class="lead">Everything currently working in the project.</p>
+  <div class="grid grid-3">
+    <div class="card"><span class="ic">🔐</span><h3>Login gate</h3><p>Demo authentication with multiple roles (Doctor, Resident, Admin) gating access to the tool.</p><span class="tag">Frontend-only</span></div>
+    <div class="card"><span class="ic">🖼️</span><h3>Image upload</h3><p>Drag-and-drop or file picker, with live preview and validation (type + 20 MB size limit).</p><span class="tag">JPG / PNG</span></div>
+    <div class="card"><span class="ic">🎚️</span><h3>Block size control</h3><p>Adjustable <code>k</code> slider that changes the resolution of the analysis grid.</p><span class="tag">k = 5–30</span></div>
+    <div class="card"><span class="ic">⚙️</span><h3>Async job processing</h3><p>Non-blocking background jobs in a thread pool; the client polls a job endpoint until done.</p><span class="tag">HTTP 202 + poll</span></div>
+    <div class="card"><span class="ic">🧬</span><h3>Feature extraction</h3><p>Burn mask, depth, and texture maps computed from colour spaces and the LBP algorithm.</p><span class="tag">OpenCV · skimage</span></div>
+    <div class="card"><span class="ic">🩺</span><h3>Degree classification</h3><p>Heuristic scoring → 1st/2nd/3rd degree with confidence, TBSA estimate, and advice.</p><span class="tag">Rule-based</span></div>
+    <div class="card"><span class="ic">🗺️</span><h3>Grid overlays</h3><p>Annotated heatmaps with per-block numeric labels rendered for each feature.</p><span class="tag">matplotlib</span></div>
+    <div class="card"><span class="ic">⬇️</span><h3>Results & downloads</h3><p>Dashboard with stats plus downloadable PNGs of each grid overlay.</p><span class="tag">PNG export</span></div>
+    <div class="card"><span class="ic">💓</span><h3>Health + keep-alive</h3><p><code>/api/health</code> endpoint pinged every 5 min to keep the cloud Space awake 24/7.</p><span class="tag">UptimeRobot</span></div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline" class="reveal">
+  <div class="kicker">Under the hood</div>
+  <div class="h2">The analysis <em>pipeline</em></div>
+  <p class="lead">The image is resized to 256×256, then three feature maps are computed and averaged into a <code>k×k</code> block grid.</p>
+
+  <div class="feat"><h4>🔴 Burn mask <span class="chip">where is the burn?</span></h4><p>The image is converted to LAB + HSV colour spaces. Pixels that are both <b>red enough</b> (LAB-a &gt; mean + 0.8·std) and <b>saturated enough</b> (HSV-S &gt; mean) are marked as burned, then cleaned with morphological closing.</p></div>
+  <div class="feat"><h4>🌑 Depth <span class="chip">how deep does it look?</span></h4><p>Within the burned area, the <b>L-channel (lightness)</b> is measured — darker regions suggest deeper, more severe burns.</p></div>
+  <div class="feat"><h4>🔷 Texture <span class="chip">how rough is the surface?</span></h4><p>A <b>Local Binary Pattern (LBP)</b> descriptor captures surface texture on the burned area — rougher texture correlates with deeper tissue damage.</p></div>
+
+  <div style="margin:34px 0 18px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Classification scoring</div>
+  <table class="ctable">
+    <tr><th>Signal</th><th>Condition</th><th>Points</th></tr>
+    <tr><td>Depth (mean L)</td><td>&lt; 70 → +2 &nbsp;·&nbsp; &lt; 120 → +1</td><td>0–2</td></tr>
+    <tr><td>Texture (mean LBP)</td><td>&gt; 160 → +2 &nbsp;·&nbsp; &gt; 110 → +1</td><td>0–2</td></tr>
+  </table>
+  <table class="ctable" style="margin-top:14px">
+    <tr><th>Total score</th><th>Result</th><th>Guidance</th></tr>
+    <tr><td>≥ 4</td><td><span class="deg d3">3rd Degree</span></td><td>Full-thickness — urgent surgical review</td></tr>
+    <tr><td>≥ 2</td><td><span class="deg d2">2nd Degree</span></td><td>Partial-thickness — dressings, review at 48 h</td></tr>
+    <tr><td>&lt; 2</td><td><span class="deg d1">1st Degree</span></td><td>Superficial — cooling, non-adherent dressings</td></tr>
+  </table>
+  <p style="margin-top:16px;font-size:13px;color:var(--muted)">The output also includes a <b>confidence</b> score, an estimated <b>TBSA %</b> (burned body-surface area), and a short clinical explanation.</p>
+</section>
+
+<!-- TECH STACK -->
+<section class="reveal">
+  <div class="kicker">Built with</div>
+  <div class="h2">Technology <em>stack</em></div>
+  <p class="lead">Lightweight, dependency-minimal, and container-ready.</p>
+  <div class="pills">
+    <div class="tpill"><b>FastAPI</b><span>· API framework</span></div>
+    <div class="tpill"><b>Uvicorn</b><span>· ASGI server</span></div>
+    <div class="tpill"><b>OpenCV</b><span>· image processing</span></div>
+    <div class="tpill"><b>scikit-image</b><span>· LBP texture</span></div>
+    <div class="tpill"><b>NumPy</b><span>· array math</span></div>
+    <div class="tpill"><b>matplotlib</b><span>· grid rendering</span></div>
+    <div class="tpill"><b>Pillow</b><span>· image I/O</span></div>
+    <div class="tpill"><b>HTML / CSS / JS</b><span>· frontend</span></div>
+    <div class="tpill"><b>Docker</b><span>· packaging</span></div>
+    <div class="tpill"><b>Hugging Face Spaces</b><span>· hosting</span></div>
+  </div>
+</section>
+
+<!-- DEPLOYMENT -->
+<section id="deploy" class="reveal">
+  <div class="kicker">Live in production</div>
+  <div class="h2">Deployment & <em>24/7 uptime</em></div>
+  <p class="lead">The app is containerised and deployed as a Docker Space, kept awake around the clock.</p>
+  <div class="callout">
+    <div class="row"><div class="dot">✓</div><p><b>Dockerised app</b> — built from a single <code>Dockerfile</code> and run on port <code>7860</code>, the port Hugging Face Spaces expects.</p></div>
+    <div class="row"><div class="dot">✓</div><p><b>Hugging Face Spaces</b> — hosted on the free CPU tier; new code is shipped with a simple <code>git push</code>.</p></div>
+    <div class="row"><div class="dot">✓</div><p><b>Always-on keep-alive</b> — UptimeRobot pings <code>/api/health</code> every 5 minutes, resetting the inactivity timer so the Space never sleeps. It also emails an alert if the app goes down.</p></div>
+  </div>
+</section>
+
+<!-- NEXT STEPS / ROADMAP -->
+<section class="reveal">
+  <div class="kicker">What's next</div>
+  <div class="h2">Roadmap & <em>next steps</em></div>
+  <p class="lead">The two key improvements planned to make BurnScan more accurate and reliable.</p>
+  <div class="limit"><div class="n">01</div><div><h4>Explore a stronger detection model</h4><p>On different images the current threshold-based approach is unreliable: sometimes the burn area and colour are detected correctly, and sometimes they are missed entirely. The plan is to evaluate and integrate a stronger, learning-based model (e.g. a trained segmentation/classification network) so detection becomes accurate and consistent across varied images, skin tones, and lighting conditions.</p></div></div>
+  <div class="limit"><div class="n">02</div><div><h4>Add a preprocessing & validation unit</h4><p>Before running detection, a preprocessing stage will first verify that the uploaded image is actually a burn-wound image and isolate (segment) the burn skin region. If the image is not a valid burn photo, the system will reject it gracefully and return helpful suggestions to the user (e.g. retake with better lighting, closer framing, or upload a proper wound photo) — improving both accuracy and user experience.</p></div></div>
+
+  <div class="disclaimer">⚠️ <b>Research prototype only.</b> BurnScan has not been clinically validated and must not be the sole basis for any clinical decision. All outputs must be reviewed and confirmed by a qualified paediatric burns specialist.</div>
+</section>
+
+<footer>
+  <div class="logo">BurnScan</div>
+  <div>AIIMS Paediatric Burns Analysis · Project Overview</div>
+  <div style="margin-top:6px">Live app · <a href="https://PyVisiontech-BurnScan.hf.space" target="_blank" rel="noopener">PyVisiontech-BurnScan.hf.space</a></div>
+</footer>
+
+<script>
+// scroll progress
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;bar.style.width=p+'%';});
+// reveal on scroll
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

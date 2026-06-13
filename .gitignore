@@ -1,0 +1,28 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ── Analysis virtualenv (huge — never commit) ──
+.venv_analyze/
+venv/
+.venv/
+
+# ── Model weights / checkpoints (large binaries) ──
+*.pt
+*.pth
+*.onnx
+
+# ── Ultralytics tool cache/settings ──
+Ultralytics/
+
+# ── Diagnostic outputs (regenerated locally) ──
+_analysis_out/
+
+# ── Patient images (privacy — do NOT push to a public repo) ──
+assests/
+
+# ── OS / editor junk ──
+.DS_Store
+.idea/
+.vscode/
